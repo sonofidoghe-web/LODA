@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay · Payment Gateway</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/*
+FIRESTORE RULES (paste in Firebase console > Firestore > Rules):
+rules_version='2';
+service cloud.firestore{ match /databases/{d}/documents{
+  match /users/{u}{ allow read: if request.auth.uid==u;
+    allow create: if request.auth.uid==u && request.resource.data.balance==0;
+    allow update: if request.auth.uid==u && request.resource.data.balance==resource.data.balance; }
+  match /merchants/{u}{ allow read: if true; allow write: if request.auth.uid==u; }
+  match /amounts/{a}{ allow get, create, update: if true; }
+  match /transactions/{t}{ allow get: if true; allow create: if request.resource.data.status=='pending';
+    allow list: if request.auth!=null && resource.data.merchantId==request.auth.uid;
+    allow update: if request.resource.data.status=='expired' && resource.data.status=='pending'; }
+}}
+*/
+:root{--p:#40196d;--p2:#5b2a99;--l:#f3effa;--b:#e7e1f2;--ink:#1d1230;--g:#6f6784;--ok:#12805c;--red:#d93a3a;--or:#d9822b}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit}a{color:inherit;text-decoration:none}
+.view{display:none}.view.on{display:block}
+.btn{background:var(--p);color:#fff;border:0;border-radius:14px;padding:15px 22px;font-size:16px;font-weight:800;cursor:pointer;width:100%}
+.btn:hover{background:var(--p2)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:var(--l);color:var(--p)}.btn.auto{width:auto}
+input{width:100%;padding:14px 16px;border:1.5px solid var(--b);border-radius:12px;font-size:16px;outline:none;margin:6px 0 14px}
+input:focus{border-color:var(--p)}label{font-size:14px;font-weight:700}
+.logo{font-weight:900;font-size:24px;color:var(--p);letter-spacing:-.5px}.logo b{color:#a66cff}
+.err{color:var(--red);font-size:14px;margin:0 0 10px;min-height:18px}
+/* home */
+.nav{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;max-width:1000px;margin:0 auto}
+.hero{background:var(--p);color:#fff;padding:60px 22px 80px;text-align:center;border-radius:0 0 36px 36px}
+.hero h1{font-size:clamp(32px,7vw,56px);font-weight:900;margin:0 auto 14px;max-width:700px;line-height:1.08;letter-spacing:-1px}
+.hero p{max-width:520px;margin:0 auto 26px;color:#d9ccf0;font-size:17px}
+.hero .btn{background:#fff;color:var(--p);width:auto;padding:16px 34px}
+.hnav{background:var(--p)}.hnav .logo{color:#fff}.hnav .btn{padding:10px 18px;font-size:14px;background:#fff;color:var(--p)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:1000px;margin:-36px auto 50px;padding:0 22px}
+.feat div{background:#fff;border:1px solid var(--b);border-radius:20px;padding:22px;box-shadow:0 8px 24px rgba(64,25,109,.08)}
+.feat h3{margin:0 0 6px;color:var(--p)}.feat p{margin:0;color:var(--g);font-size:15px}
+.steps{max-width:700px;margin:0 auto 60px;padding:0 22px}.steps h2{text-align:center;font-weight:900}
+.steps li{margin:10px 0;color:var(--g);font-size:16px}
+/* auth */
+.authwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--l);padding:20px}
+.authbox{background:#fff;border-radius:24px;padding:30px;width:100%;max-width:420px;box-shadow:0 12px 40px rgba(64,25,109,.12)}
+.authbox h2{margin:14px 0 4px;font-size:26px;font-weight:900}.authbox .sub{color:var(--g);margin:0 0 20px}
+.sw{text-align:center;margin-top:16px;color:var(--g);font-size:14.5px}.sw a{color:var(--p);font-weight:800;cursor:pointer}
+/* dashboard */
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--b);position:sticky;top:0;background:#fff;z-index:5}
+.who{display:flex;gap:10px;align-items:center}.av{width:38px;height:38px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.out{background:none;border:0;color:var(--red);font-weight:800;cursor:pointer;font-size:14px}
+.wrap{max-width:760px;margin:0 auto;padding:22px 18px 80px}
+.tabs{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto}
+.tab{padding:10px 18px;border-radius:999px;border:1.5px solid var(--b);background:#fff;font-weight:800;color:var(--g);cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--p);color:#fff;border-color:var(--p)}
+.bal{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border-radius:24px;padding:26px;margin-bottom:16px}
+.bal .l{color:#d9ccf0;font-size:15px}.bal .a{font-size:38px;font-weight:900;letter-spacing:-1px;margin:6px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat{background:var(--l);border-radius:18px;padding:16px}.stat .l{color:var(--g);font-size:13.5px}.stat .v{font-size:22px;font-weight:900;color:var(--p)}
+.card{border:1px solid var(--b);border-radius:20px;padding:20px;margin-bottom:16px}
+.card h3{margin:0 0 10px;font-size:18px}.card p{color:var(--g);font-size:14.5px;margin:0 0 12px}
+.tx{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #f1edf8}.tx:last-child{border:0}
+.ic{width:40px;height:40px;border-radius:50%;background:var(--l);color:var(--p);display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
+.tx .i{flex:1;min-width:0}.tx .t{font-weight:800;font-size:14.5px}.tx .s{font-size:12.5px;color:var(--g);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .r{text-align:right}.tx .am{font-weight:900;color:var(--ok)}
+.pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px}
+.pending{background:#fff3e0;color:var(--or)}.success{background:#e3f5ee;color:var(--ok)}.expired{background:#fde8e8;color:var(--red)}
+.empty{text-align:center;color:var(--g);padding:30px 0}
+code,.mono{background:var(--l);border-radius:10px;padding:10px 12px;display:block;word-break:break-all;font-size:13px;color:var(--p);font-family:ui-monospace,monospace;margin-bottom:10px}
+/* pay */
+.payshell{min-height:100vh;background:var(--l);display:flex;align-items:flex-start;justify-content:center;padding:20px}
+.paybox{background:#fff;border-radius:24px;width:100%;max-width:440px;overflow:hidden;box-shadow:0 12px 40px rgba(64,25,109,.12)}
+.ban{background:var(--p);color:#fff;text-align:center;padding:13px;font-weight:800;font-size:14.5px}
+.pb{padding:24px}.sum{display:flex;justify-content:space-between;align-items:center;background:var(--l);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.sum .v{font-size:22px;font-weight:900;color:var(--p);text-align:right}.sum .lb{font-size:12px;color:var(--g);text-align:right}
+.row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #f1edf8;gap:10px}
+.row .k{font-size:13px;color:var(--g)}.row .v{font-weight:800;font-size:17px}
+.cp{background:var(--l);color:var(--p);border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer;margin-left:8px}
+.note{font-size:13px;color:var(--g);margin:14px 0}
+.spin{width:44px;height:44px;border:4px solid var(--l);border-top-color:var(--p);border-radius:50%;animation:s 1s linear infinite;margin:30px auto}
+@keyframes s{to{transform:rotate(360deg)}}
+.big{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;font-size:32px;display:flex;align-items:center;justify-content:center;margin:20px auto}
+.ctr{text-align:center}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="view" id="v-home">
+  <div class="hnav"><div class="nav"><div class="logo">Re<b>lay</b></div><button class="btn auto" onclick="go('auth')">Log in</button></div></div>
+  <div class="hero" style="padding-top:40px">
+    <h1>Accept bank transfers on your website.</h1>
+    <p>Plug Relay into any site. Customers pay by transfer, we confirm it automatically and notify your site instantly.</p>
+    <button class="btn" onclick="go('auth','up')">Get started</button>
+  </div>
+  <div class="feat">
+    <div><h3>Instant confirmation</h3><p>Deposits are matched automatically from your bank alert.</p></div>
+    <div><h3>Signed webhooks</h3><p>Your site gets a secure success message for every payment.</p></div>
+    <div><h3>Simple dashboard</h3><p>Track balance, transactions and your API keys in one place.</p></div>
+  </div>
+  <div class="steps"><h2>How it works</h2><ol>
+    <li>Create an account and set your webhook URL.</li>
+    <li>Send customers to your Relay pay link.</li>
+    <li>They transfer the exact amount shown.</li>
+    <li>Relay confirms it and calls your webhook.</li></ol></div>
+</div>
+
+<!-- AUTH -->
+<div class="view" id="v-auth">
+  <div class="authwrap"><div class="authbox">
+    <div class="logo">Re<b>lay</b></div>
+    <h2 id="aTitle">Welcome back</h2><p class="sub" id="aSub">Log in to your dashboard</p>
+    <div id="nameWrap" style="display:none"><label>Business name</label><input id="aName" placeholder="Your business name"></div>
+    <label>Email</label><input id="aEmail" type="email" placeholder="you@example.com">
+    <label>Password</label><input id="aPass" type="password" placeholder="At least 6 characters">
+    <div class="err" id="aErr"></div>
+    <button class="btn" id="aBtn">Log in</button>
+    <div class="sw" id="aSw"></div>
+    <div class="sw"><a onclick="go('home')">← Back home</a></div>
+  </div></div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="view" id="v-dash">
+  <div class="top"><div class="who"><div class="av" id="dAv">--</div><div><div style="font-weight:800" id="dName"></div></div></div><button class="out" id="outBtn">Sign out</button></div>
+  <div class="wrap">
+    <div class="tabs"><div class="tab on" data-t="ov">Overview</div><div class="tab" data-t="tx">Transactions</div><div class="tab" data-t="dev">Developers</div></div>
+
+    <div id="t-ov">
+      <div class="bal"><div class="l">Available balance</div><div class="a" id="dBal">₦0.00</div><div class="l">Updated automatically when payments are confirmed</div></div>
+      <div class="stats"><div class="stat"><div class="l">Successful</div><div class="v" id="sOk">0</div></div><div class="stat"><div class="l">Pending</div><div class="v" id="sPe">0</div></div></div>
+      <div class="card"><h3>Recent transactions</h3><div id="txRecent"></div></div>
+    </div>
+
+    <div id="t-tx" style="display:none"><div class="card"><h3>All transactions</h3><div id="txAll"></div></div></div>
+
+    <div id="t-dev" style="display:none">
+      <div class="card"><h3>Your pay link</h3><p>Send customers here. Change <b>amount</b>, <b>ref</b> and <b>email</b> per order. Add <b>return</b> to send them back after payment.</p>
+        <code id="payLink"></code><button class="btn ghost" id="cpLink">Copy link</button></div>
+      <div class="card"><h3>Webhook URL</h3><p>We POST here when a payment succeeds.</p>
+        <input id="wh" placeholder="https://yoursite.com/webhook"><button class="btn" id="saveWh">Save webhook</button><div class="err" id="whMsg" style="margin:8px 0 0"></div></div>
+      <div class="card"><h3>API credentials</h3><p>Public key identifies you. The signing secret verifies webhooks, so never put it in front-end code.</p>
+        <label>Public key</label><code id="pk"></code><label>Signing secret</label><code id="sk"></code></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAY -->
+<div class="view" id="v-pay">
+  <div class="payshell"><div class="paybox">
+    <div class="ban" id="pBan">Secure bank transfer</div>
+    <div class="pb">
+      <div class="sum"><div style="font-weight:800" id="pMer">Merchant</div><div><div class="v" id="pAmt">₦0</div><div class="lb">Amount</div></div></div>
+      <!-- step 1 -->
+      <div id="p1">
+        <label>Amount (₦)</label><input id="pAmtIn" type="number" min="100" placeholder="Min ₦100">
+        <label>Your email</label><input id="pEmail" type="email" placeholder="you@example.com">
+        <div class="err" id="pErr"></div>
+        <button class="btn" id="pGo">Continue</button>
+      </div>
+      <!-- loading -->
+      <div id="p2" style="display:none"><div class="spin"></div><p class="ctr note">Generating payment details…</p></div>
+      <!-- details -->
+      <div id="p3" style="display:none">
+        <p class="note" style="margin-top:0">Open your bank app and transfer this exact amount:</p>
+        <div class="row"><div><div class="k">Amount</div><div class="v" id="dAmt"></div></div><button class="cp" data-c="dAmt">Copy</button></div>
+        <div class="row"><div><div class="k">Account number</div><div class="v" id="dAcc"></div></div><button class="cp" data-c="dAcc">Copy</button></div>
+        <div class="row"><div><div class="k">Bank</div><div class="v" id="dBank"></div></div></div>
+        <div class="row"><div><div class="k">Beneficiary</div><div class="v" id="dBen" style="font-size:15px"></div></div></div>
+        <p class="note">Transfer the exact amount, including the kobo. It is how we identify your payment.</p>
+        <button class="btn" id="paidBtn">I have made this transfer</button>
+      </div>
+      <!-- waiting -->
+      <div id="p4" style="display:none" class="ctr"><div class="spin"></div><p style="font-weight:800">Confirming your transfer…</p><p class="note">This can take a minute. Please don’t close this page.</p></div>
+      <!-- done -->
+      <div id="p5" style="display:none" class="ctr"><div class="big">✓</div><h2 style="margin:0">Payment successful</h2><p class="note" id="p5n">Your deposit has been confirmed.</p><button class="btn" id="retBtn" style="display:none">Return to merchant</button></div>
+      <!-- expired -->
+      <div id="p6" style="display:none" class="ctr"><h2>Payment expired</h2><p class="note">This payment window has closed. If you already paid, it will still be credited once we detect it.</p><button class="btn" onclick="location.reload()">Start again</button></div>
+    </div>
+  </div></div>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,collection,query,where,orderBy,limit,getDocs,onSnapshot,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+
+const app=initializeApp({apiKey:"AIzaSyDp3L2FPN6rIFOwP63n9ABOVzzc7J5pBsc",authDomain:"relay-78728.firebaseapp.com",projectId:"relay-78728",storageBucket:"relay-78728.firebasestorage.app",messagingSenderId:"542755068590",appId:"1:542755068590:web:3489e2a584eca6ce98ab3f"});
+const auth=getAuth(app),db=getFirestore(app);
+
+// ---- YOUR BANK DETAILS (shown to customers) ----
+const BANK={acc:"9117412352",bank:"PalmPay",name:"Ogaga blessing Idoghe"};
+const PAY_MINUTES=15;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'₦'+Number(n).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
+const rand=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('');
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v))}
+let mode='in';
+window.go=(v,m)=>{show(v);if(v==='auth')setMode(m==='up'?'up':'in')};
+
+const P=new URLSearchParams(location.search);
+const payMode=P.has('pay');
+
+// ---- AUTH ----
+function setMode(m){
+  mode=m;const up=m==='up';
+  $('aTitle').textContent=up?'Create your account':'Welcome back';
+  $('aSub').textContent=up?'Start accepting payments':'Log in to your dashboard';
+  $('nameWrap').style.display=up?'block':'none';
+  $('aBtn').textContent=up?'Sign up':'Log in';
+  $('aSw').innerHTML=up?'Have an account? <a id="swl">Log in</a>':'New here? <a id="swl">Create account</a>';
+  $('swl').onclick=()=>setMode(up?'in':'up');$('aErr').textContent='';
+}
+$('aBtn').onclick=async()=>{
+  const e=$('aEmail').value.trim(),p=$('aPass').value,n=$('aName').value.trim();
+  $('aErr').textContent='';$('aBtn').disabled=true;
+  try{
+    if(mode==='up'){
+      if(!n)throw{message:'Enter your business name'};
+      const c=await createUserWithEmailAndPassword(auth,e,p);
+      await updateProfile(c.user,{displayName:n});
+      await setDoc(doc(db,'users',c.user.uid),{email:e,displayName:n,balance:0,apiKey:'pk_'+rand(12),webhookSecret:'whsec_'+rand(20),webhookUrl:'',createdAt:serverTimestamp()});
+      await setDoc(doc(db,'merchants',c.user.uid),{name:n});
+    }else await signInWithEmailAndPassword(auth,e,p);
+  }catch(x){$('aErr').textContent=(x.message||'Something went wrong').replace('Firebase: ','').replace(/\(auth.*\)\.?/,'')}
+  $('aBtn').disabled=false;
+};
+$('outBtn').onclick=()=>signOut(auth);
+
+// ---- DASHBOARD ----
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  ['ov','tx','dev'].forEach(k=>$('t-'+k).style.display=k===t.dataset.t?'block':'none');
+});
+const txHtml=l=>l.length?l.map(t=>{const s=t.status||'pending';const d=t.createdAt?.toDate?t.createdAt.toDate().toLocaleString('en-GB'):'';
+  return `<div class="tx"><div class="ic">↑</div><div class="i"><div class="t">${esc(t.email||'Customer')}</div><div class="s">${esc(t.ref||t.id)}</div><div class="s">${d}</div></div><div class="r"><div class="am">+${fmt(t.amount)}</div><span class="pill ${esc(s)}">${esc(s)}</span></div></div>`}).join(''):'<div class="empty">No transactions yet</div>';
+
+async function loadDash(u){
+  const nm=u.displayName||u.email.split('@')[0];
+  $('dName').textContent=nm;$('dAv').textContent=nm.slice(0,2).toUpperCase();
+  const s=await getDoc(doc(db,'users',u.uid));const d=s.exists()?s.data():{};
+  $('dBal').textContent=fmt(d.balance||0);$('wh').value=d.webhookUrl||'';$('pk').textContent=d.apiKey||'';$('sk').textContent=d.webhookSecret||'';
+  $('payLink').textContent=`${location.origin}${location.pathname}?pay=1&m=${u.uid}&amount=5000&ref=ORDER123&email=customer@mail.com`;
+  try{
+    const q=query(collection(db,'transactions'),where('merchantId','==',u.uid),orderBy('createdAt','desc'),limit(50));
+    const r=(await getDocs(q)).docs.map(x=>({id:x.id,...x.data()}));
+    $('sOk').textContent=r.filter(t=>t.status==='success').length;$('sPe').textContent=r.filter(t=>t.status==='pending').length;
+    $('txRecent').innerHTML=txHtml(r.slice(0,5));$('txAll').innerHTML=txHtml(r);
+  }catch(e){$('txRecent').innerHTML=$('txAll').innerHTML='<div class="empty">Could not load. Create the Firestore index from the console link (F12).</div>';console.error(e)}
+}
+$('saveWh').onclick=async()=>{
+  try{await updateDoc(doc(db,'users',auth.currentUser.uid),{webhookUrl:$('wh').value.trim()});$('whMsg').style.color='var(--ok)';$('whMsg').textContent='Saved'}
+  catch(e){$('whMsg').style.color='var(--red)';$('whMsg').textContent='Could not save'}
+};
+$('cpLink').onclick=e=>{navigator.clipboard?.writeText($('payLink').textContent);e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy link',1200)};
+
+// ---- PAY FLOW ----
+const step=n=>[1,2,3,4,5,6].forEach(i=>$('p'+i).style.display=i===n?'block':'none');
+let tx=null,timer=null,unsub=null,ret=P.get('return')||'';
+const merchant=P.get('m'),ref=P.get('ref')||'';
+function initPay(){
+  show('pay');step(1);
+  if(P.get('amount'))$('pAmtIn').value=P.get('amount');
+  if(P.get('email'))$('pEmail').value=P.get('email');
+  $('pAmt').textContent=fmt(P.get('amount')||0);
+  $('pAmtIn').oninput=()=>$('pAmt').textContent=fmt($('pAmtIn').value||0);
+  getDoc(doc(db,'merchants',merchant||'x')).then(s=>{if(s.exists())$('pMer').textContent=s.data().name}).catch(()=>{});
+}
+$('pGo').onclick=async()=>{
+  const amt=Number($('pAmtIn').value),em=$('pEmail').value.trim();
+  if(!merchant){$('pErr').textContent='Invalid pay link (missing merchant).';return}
+  if(!(amt>=100)){$('pErr').textContent='Minimum amount is ₦100';return}
+  if(!/\S+@\S+\.\S+/.test(em)){$('pErr').textContent='Enter a valid email';return}
+  $('pErr').textContent='';step(2);
+  try{
+    // reserve a unique amount (kobo offset) so the bank alert can be matched
+    let pay=0,ok=false;const exp=Timestamp.fromMillis(Date.now()+PAY_MINUTES*60000);
+    for(let i=0;i<25&&!ok;i++){
+      pay=Number((amt+(Math.floor(Math.random()*(i<10?99:1500))+1)/100).toFixed(2));
+      const key=String(Math.round(pay*100)),r=doc(db,'amounts',key),s=await getDoc(r);
+      if(!s.exists()||s.data().expiresAt.toMillis()<Date.now()){await setDoc(r,{expiresAt:exp});ok=true}
+    }
+    if(!ok)throw new Error('busy');
+    const r=await addDoc(collection(db,'transactions'),{merchantId:merchant,ref,email:em,amount:amt,paymentAmount:pay,status:'pending',createdAt:serverTimestamp(),expiresAt:exp});
+    tx=r.id;
+    $('dAmt').textContent=fmt(pay).replace('₦','');$('pAmt').textContent=fmt(amt);
+    $('dAcc').textContent=BANK.acc;$('dBank').textContent=BANK.bank;$('dBen').textContent=BANK.name;
+    step(3);startTimer(exp.toMillis());watch();
+  }catch(e){console.error(e);$('pErr').textContent='Could not generate details. Try again.';step(1)}
+};
+function startTimer(end){
+  clearInterval(timer);
+  const tick=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));
+    $('pBan').textContent=`You have ${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')} to complete this payment`;
+    if(s<=0){clearInterval(timer);if($('p5').style.display==='none'){updateDoc(doc(db,'transactions',tx),{status:'expired'}).catch(()=>{});unsub&&unsub();step(6);$('pBan').textContent='Payment expired'}}};
+  tick();timer=setInterval(tick,1000);
+}
+function watch(){
+  unsub=onSnapshot(doc(db,'transactions',tx),s=>{
+    if(s.exists()&&s.data().status==='success'){
+      clearInterval(timer);unsub();step(5);$('pBan').textContent='Payment complete';
+      if(ret){$('retBtn').style.display='block';$('retBtn').onclick=()=>location.href=ret;setTimeout(()=>location.href=ret,3000)}
+    }
+  });
+}
+$('paidBtn').onclick=()=>step(4);
+document.querySelectorAll('.cp').forEach(b=>b.onclick=()=>{
+  navigator.clipboard?.writeText($(b.dataset.c).textContent.replace(/,/g,'').trim());
+  const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1200)});
+
+// ---- ROUTING ----
+if(payMode)initPay();
+else onAuthStateChanged(auth,u=>{if(u){show('dash');loadDash(u)}else show('home')});
+</script>
+</body>
+</html>
