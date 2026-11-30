@@ -248,11 +248,11 @@ async function loadDash(u){
   $('dBal').textContent=fmt(d.balance||0);$('wh').value=d.webhookUrl||'';$('pk').textContent=d.apiKey||'';$('sk').textContent=d.webhookSecret||'';
   $('payLink').textContent=`${location.origin}${location.pathname}?pay=1&m=${u.uid}&amount=5000&ref=ORDER123&email=customer@mail.com`;
   try{
-    const q=query(collection(db,'transactions'),where('merchantId','==',u.uid),orderBy('createdAt','desc'),limit(50));
-    const r=(await getDocs(q)).docs.map(x=>({id:x.id,...x.data()}));
+    const q=query(collection(db,'transactions'),where('merchantId','==',u.uid));
+    const r=(await getDocs(q)).docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).slice(0,50);
     $('sOk').textContent=r.filter(t=>t.status==='success').length;$('sPe').textContent=r.filter(t=>t.status==='pending').length;
     $('txRecent').innerHTML=txHtml(r.slice(0,5));$('txAll').innerHTML=txHtml(r);
-  }catch(e){$('txRecent').innerHTML=$('txAll').innerHTML='<div class="empty">Could not load. Create the Firestore index from the console link (F12).</div>';console.error(e)}
+  }catch(e){$('txRecent').innerHTML=$('txAll').innerHTML='<div class="empty">Could not load transactions. Check your Firestore rules are published.</div>';console.error(e)}
 }
 $('saveWh').onclick=async()=>{
   try{await updateDoc(doc(db,'users',auth.currentUser.uid),{webhookUrl:$('wh').value.trim()});$('whMsg').style.color='var(--ok)';$('whMsg').textContent='Saved'}
@@ -287,7 +287,7 @@ $('pGo').onclick=async()=>{
       if(!s.exists()||s.data().expiresAt.toMillis()<Date.now()){await setDoc(r,{expiresAt:exp});ok=true}
     }
     if(!ok)throw new Error('busy');
-    const r=await addDoc(collection(db,'transactions'),{merchantId:merchant,ref,email:em,amount:amt,paymentAmount:pay,status:'pending',createdAt:serverTimestamp(),expiresAt:exp});
+    const r=await addDoc(collection(db,'transactions'),{merchantId:merchant,userId:merchant,type:'topup',method:'bank',ref,email:em,amount:amt,paymentAmount:pay,status:'pending',createdAt:serverTimestamp(),expiresAt:exp});
     tx=r.id;
     $('dAmt').textContent=fmt(pay).replace('₦','');$('pAmt').textContent=fmt(amt);
     $('dAcc').textContent=BANK.acc;$('dBank').textContent=BANK.bank;$('dBen').textContent=BANK.name;
