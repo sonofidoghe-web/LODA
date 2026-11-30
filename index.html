@@ -14,6 +14,9 @@ service cloud.firestore{ match /databases/{d}/documents{
     allow create: if request.auth.uid==u && request.resource.data.balance==0;
     allow update: if request.auth.uid==u && request.resource.data.balance==resource.data.balance; }
   match /merchants/{u}{ allow read: if true; allow write: if request.auth.uid==u; }
+  match /withdrawals/{w}{ allow read: if request.auth!=null && resource.data.userId==request.auth.uid;
+    allow create: if request.auth!=null && request.resource.data.userId==request.auth.uid && request.resource.data.status=='pending'
+      && request.resource.data.amount>=500 && request.resource.data.amount<=get(/databases/$(d)/documents/users/$(request.auth.uid)).data.balance; }
   match /amounts/{a}{ allow get, create, update: if true; }
   match /transactions/{t}{ allow get: if true; allow create: if request.resource.data.status=='pending';
     allow list: if request.auth!=null && resource.data.merchantId==request.auth.uid;
@@ -85,6 +88,20 @@ code,.mono{background:var(--l);border-radius:10px;padding:10px 12px;display:bloc
 @keyframes s{to{transform:rotate(360deg)}}
 .big{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;font-size:32px;display:flex;align-items:center;justify-content:center;margin:20px auto}
 .ctr{text-align:center}
+.bal{position:relative;overflow:hidden}
+.bal:before{content:"";position:absolute;right:-50px;top:-50px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.08)}
+.bal:after{content:"";position:absolute;right:30px;bottom:-70px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hi{font-size:22px;font-weight:900;margin:0 0 4px}.hs{color:var(--g);margin:0 0 18px;font-size:14.5px}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 16px}
+.act{background:#fff;border:1px solid var(--b);border-radius:18px;padding:14px 6px;text-align:center;font-weight:800;font-size:13px;color:var(--p);cursor:pointer}
+.act span{display:block;font-size:22px;margin-bottom:4px}.act:hover{background:var(--l)}
+.stats{grid-template-columns:repeat(3,1fr)}.stat .v{font-size:18px}
+.card{box-shadow:0 4px 18px rgba(64,25,109,.05)}
+code{cursor:pointer}code:hover{background:var(--b)}
+.info{background:#fff8e6;border-radius:12px;padding:12px 14px;font-size:13.5px;color:#7a5200;margin-bottom:14px}
+.paid{background:#e3f5ee;color:var(--ok)}.rejected{background:#fde8e8;color:var(--red)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(90px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;font-weight:700;font-size:14px;transition:.3s;z-index:50}
+#toast.on{transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
@@ -128,15 +145,29 @@ code,.mono{background:var(--l);border-radius:10px;padding:10px 12px;display:bloc
 <div class="view" id="v-dash">
   <div class="top"><div class="who"><div class="av" id="dAv">--</div><div><div style="font-weight:800" id="dName"></div></div></div><button class="out" id="outBtn">Sign out</button></div>
   <div class="wrap">
-    <div class="tabs"><div class="tab on" data-t="ov">Overview</div><div class="tab" data-t="tx">Transactions</div><div class="tab" data-t="dev">Developers</div></div>
+    <div class="tabs"><div class="tab on" data-t="ov">🏠 Overview</div><div class="tab" data-t="tx">📄 Transactions</div><div class="tab" data-t="wd">💸 Withdraw</div><div class="tab" data-t="dev">🔑 Developers</div></div>
 
     <div id="t-ov">
+      <p class="hi" id="hi">Hello 👋</p><p class="hs">Here’s how your payments are doing.</p>
       <div class="bal"><div class="l">Available balance</div><div class="a" id="dBal">₦0.00</div><div class="l">Updated automatically when payments are confirmed</div></div>
-      <div class="stats"><div class="stat"><div class="l">Successful</div><div class="v" id="sOk">0</div></div><div class="stat"><div class="l">Pending</div><div class="v" id="sPe">0</div></div></div>
+      <div class="acts"><div class="act" onclick="tab('wd')"><span>💸</span>Withdraw</div><div class="act" onclick="tab('dev')"><span>🔗</span>Pay link</div><div class="act" onclick="tab('tx')"><span>📄</span>History</div></div>
+      <div class="stats"><div class="stat"><div class="l">Successful</div><div class="v" id="sOk">0</div></div><div class="stat"><div class="l">Pending</div><div class="v" id="sPe">0</div></div><div class="stat"><div class="l">Received</div><div class="v" id="sTot">₦0</div></div></div>
       <div class="card"><h3>Recent transactions</h3><div id="txRecent"></div></div>
     </div>
 
     <div id="t-tx" style="display:none"><div class="card"><h3>All transactions</h3><div id="txAll"></div></div></div>
+
+    <div id="t-wd" style="display:none">
+      <div class="bal" style="padding:20px"><div class="l">Available to withdraw</div><div class="a" id="wAvail">₦0.00</div></div>
+      <div class="card"><h3>Request withdrawal</h3>
+        <div class="info">Withdrawals are reviewed and paid to your bank account. Minimum ₦500.</div>
+        <label>Bank name</label><input id="wBank" placeholder="e.g. GTBank, Kuda, Opay">
+        <label>Account number</label><input id="wAcc" type="tel" maxlength="10" placeholder="10-digit account number">
+        <label>Account name</label><input id="wName" placeholder="Name on the account">
+        <label>Amount (₦)</label><input id="wAmt" type="number" min="500" placeholder="0.00">
+        <div class="err" id="wErr"></div><button class="btn" id="wBtn">Request withdrawal</button></div>
+      <div class="card"><h3>Withdrawal history</h3><div id="wList"></div></div>
+    </div>
 
     <div id="t-dev" style="display:none">
       <div class="card"><h3>Your pay link</h3><p>Send customers here. Change <b>amount</b>, <b>ref</b> and <b>email</b> per order. Add <b>return</b> to send them back after payment.</p>
@@ -184,6 +215,7 @@ code,.mono{background:var(--l);border-radius:10px;padding:10px 12px;display:bloc
   </div></div>
 </div>
 
+<div id="toast"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
@@ -236,21 +268,33 @@ $('outBtn').onclick=()=>signOut(auth);
 // ---- DASHBOARD ----
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
-  ['ov','tx','dev'].forEach(k=>$('t-'+k).style.display=k===t.dataset.t?'block':'none');
+  ['ov','tx','wd','dev'].forEach(k=>$('t-'+k).style.display=k===t.dataset.t?'block':'none');
 });
+window.tab=k=>document.querySelector(`.tab[data-t=${k}]`).click();
+let bal=0;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2000)}
+document.querySelectorAll('code').forEach(c=>c.onclick=()=>{if(c.textContent.length>3&&!c.textContent.startsWith('Could')){navigator.clipboard?.writeText(c.textContent);toast('Copied')}});
 const txHtml=l=>l.length?l.map(t=>{const s=t.status||'pending';const d=t.createdAt?.toDate?t.createdAt.toDate().toLocaleString('en-GB'):'';
   return `<div class="tx"><div class="ic">↑</div><div class="i"><div class="t">${esc(t.email||'Customer')}</div><div class="s">${esc(t.ref||t.id)}</div><div class="s">${d}</div></div><div class="r"><div class="am">+${fmt(t.amount)}</div><span class="pill ${esc(s)}">${esc(s)}</span></div></div>`}).join(''):'<div class="empty">No transactions yet</div>';
 
 async function loadDash(u){
   const nm=u.displayName||u.email.split('@')[0];
   $('dName').textContent=nm;$('dAv').textContent=nm.slice(0,2).toUpperCase();
-  const s=await getDoc(doc(db,'users',u.uid));const d=s.exists()?s.data():{};
-  $('dBal').textContent=fmt(d.balance||0);$('wh').value=d.webhookUrl||'';$('pk').textContent=d.apiKey||'';$('sk').textContent=d.webhookSecret||'';
+  $('hi').textContent='Hello, '+nm.split(' ')[0]+' 👋';
+  let d={};
+  try{
+    const uref=doc(db,'users',u.uid),s=await getDoc(uref);d=s.exists()?s.data():{};
+    if(!s.exists()){d={email:u.email,displayName:nm,balance:0,apiKey:'pk_'+rand(12),webhookSecret:'whsec_'+rand(20),webhookUrl:'',createdAt:serverTimestamp()};await setDoc(uref,d);setDoc(doc(db,'merchants',u.uid),{name:nm}).catch(()=>{})}
+    else if(!d.apiKey||!d.webhookSecret){const f={apiKey:d.apiKey||'pk_'+rand(12),webhookSecret:d.webhookSecret||'whsec_'+rand(20)};await updateDoc(uref,f);Object.assign(d,f)}
+  }catch(e){console.error(e);$('pk').textContent=$('sk').textContent='Could not load. Publish the Firestore rules, then refresh.'}
+  bal=d.balance||0;$('dBal').textContent=fmt(bal);$('wh').value=d.webhookUrl||'';
+  if(d.apiKey){$('pk').textContent=d.apiKey;$('sk').textContent=d.webhookSecret}
+  loadWd(u.uid);
   $('payLink').textContent=`${location.origin}${location.pathname}?pay=1&m=${u.uid}&amount=5000&ref=ORDER123&email=customer@mail.com`;
   try{
     const q=query(collection(db,'transactions'),where('merchantId','==',u.uid));
     const r=(await getDocs(q)).docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).slice(0,50);
-    $('sOk').textContent=r.filter(t=>t.status==='success').length;$('sPe').textContent=r.filter(t=>t.status==='pending').length;
+    $('sOk').textContent=r.filter(t=>t.status==='success').length;$('sTot').textContent=fmt(r.filter(t=>t.status==='success').reduce((a,t)=>a+Number(t.amount||0),0)).replace('.00','');$('sPe').textContent=r.filter(t=>t.status==='pending').length;
     $('txRecent').innerHTML=txHtml(r.slice(0,5));$('txAll').innerHTML=txHtml(r);
   }catch(e){$('txRecent').innerHTML=$('txAll').innerHTML='<div class="empty">Could not load transactions. Check your Firestore rules are published.</div>';console.error(e)}
 }
@@ -313,6 +357,31 @@ $('paidBtn').onclick=()=>step(4);
 document.querySelectorAll('.cp').forEach(b=>b.onclick=()=>{
   navigator.clipboard?.writeText($(b.dataset.c).textContent.replace(/,/g,'').trim());
   const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1200)});
+
+// ---- WITHDRAW ----
+let pendWd=0;
+async function loadWd(uid){
+  try{
+    const r=(await getDocs(query(collection(db,'withdrawals'),where('userId','==',uid)))).docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    pendWd=r.filter(w=>w.status==='pending').reduce((a,w)=>a+Number(w.amount),0);
+    $('wList').innerHTML=r.length?r.map(w=>`<div class="tx"><div class="ic">↓</div><div class="i"><div class="t">${esc(w.bank)} · ${esc(w.accNo)}</div><div class="s">${esc(w.accName)}</div><div class="s">${w.createdAt?.toDate?w.createdAt.toDate().toLocaleString('en-GB'):''}</div></div><div class="r"><div class="am" style="color:var(--ink)">-${fmt(w.amount)}</div><span class="pill ${esc(w.status)}">${esc(w.status)}</span></div></div>`).join(''):'<div class="empty">No withdrawals yet</div>';
+  }catch(e){console.error(e);$('wList').innerHTML='<div class="empty">Could not load withdrawals.</div>'}
+  $('wAvail').textContent=fmt(Math.max(0,bal-pendWd));
+}
+$('wBtn').onclick=async()=>{
+  const u=auth.currentUser,amt=Number($('wAmt').value),bank=$('wBank').value.trim(),acc=$('wAcc').value.trim(),nm=$('wName').value.trim();
+  const E=m=>$('wErr').textContent=m;E('');
+  if(!bank||!nm)return E('Enter your bank name and account name');
+  if(!/^\d{10}$/.test(acc))return E('Account number must be 10 digits');
+  if(!(amt>=500))return E('Minimum withdrawal is ₦500');
+  if(amt>bal-pendWd)return E('Amount is more than your available balance');
+  $('wBtn').disabled=true;
+  try{
+    await addDoc(collection(db,'withdrawals'),{userId:u.uid,bank,accNo:acc,accName:nm,amount:amt,status:'pending',createdAt:serverTimestamp()});
+    ['wAmt','wBank','wAcc','wName'].forEach(i=>$(i).value='');toast('Withdrawal requested ✓');await loadWd(u.uid);
+  }catch(e){console.error(e);E('Could not submit. Check your Firestore rules are published.')}
+  $('wBtn').disabled=false;
+};
 
 // ---- ROUTING ----
 if(payMode)initPay();
