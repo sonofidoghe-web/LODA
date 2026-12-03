@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Relay · Payment Gateway</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
 <style>
 /*
 FIRESTORE RULES (paste in Firebase console > Firestore > Rules):
@@ -23,179 +23,242 @@ service cloud.firestore{ match /databases/{d}/documents{
     allow update: if request.resource.data.status=='expired' && resource.data.status=='pending'; }
 }}
 */
-:root{--p:#40196d;--p2:#5b2a99;--l:#f3effa;--b:#e7e1f2;--ink:#1d1230;--g:#6f6784;--ok:#12805c;--red:#d93a3a;--or:#d9822b}
+:root{--o:#FF9B00;--o2:#E88A00;--ink:#12122C;--cream:#FFF8EC;--l:#FFF3DC;--b:#ECE6DB;--g:#6B6B80;--ok:#0F9D6B;--red:#E04545;--or:#D9822B;--bg:#F7F6F3}
 *{box-sizing:border-box}html,body{margin:0}
-body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
-button,input{font-family:inherit}a{color:inherit;text-decoration:none}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.logo{font-family:'Plus Jakarta Sans',Inter,sans-serif}
+button,input{font-family:inherit}a{color:inherit;text-decoration:none;cursor:pointer}
 .view{display:none}.view.on{display:block}
-.btn{background:var(--p);color:#fff;border:0;border-radius:14px;padding:15px 22px;font-size:16px;font-weight:800;cursor:pointer;width:100%}
-.btn:hover{background:var(--p2)}.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn.ghost{background:var(--l);color:var(--p)}.btn.auto{width:auto}
-input{width:100%;padding:14px 16px;border:1.5px solid var(--b);border-radius:12px;font-size:16px;outline:none;margin:6px 0 14px}
-input:focus{border-color:var(--p)}label{font-size:14px;font-weight:700}
-.logo{font-weight:900;font-size:24px;color:var(--p);letter-spacing:-.5px}.logo b{color:#a66cff}
+.btn{background:var(--o);color:var(--ink);border:0;border-radius:12px;padding:15px 22px;font-size:15.5px;font-weight:700;cursor:pointer;width:100%;transition:.15s}
+.btn:hover{background:var(--o2)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--b)}.btn.ghost:hover{background:var(--cream)}
+.btn.dark{background:var(--ink);color:#fff}.btn.auto{width:auto}.btn.sm{padding:10px 18px;font-size:14px}
+input{width:100%;padding:13px 15px;border:1.5px solid var(--b);border-radius:12px;font-size:15.5px;outline:none;margin:6px 0 14px;background:#fff;color:var(--ink)}
+input:focus{border-color:var(--o);box-shadow:0 0 0 3px rgba(255,155,0,.15)}label{font-size:13.5px;font-weight:600}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.5px}.logo i{color:var(--o);font-style:normal}
 .err{color:var(--red);font-size:14px;margin:0 0 10px;min-height:18px}
 /* home */
-.nav{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;max-width:1000px;margin:0 auto}
-.hero{background:var(--p);color:#fff;padding:60px 22px 80px;text-align:center;border-radius:0 0 36px 36px}
-.hero h1{font-size:clamp(32px,7vw,56px);font-weight:900;margin:0 auto 14px;max-width:700px;line-height:1.08;letter-spacing:-1px}
-.hero p{max-width:520px;margin:0 auto 26px;color:#d9ccf0;font-size:17px}
-.hero .btn{background:#fff;color:var(--p);width:auto;padding:16px 34px}
-.hnav{background:var(--p)}.hnav .logo{color:#fff}.hnav .btn{padding:10px 18px;font-size:14px;background:#fff;color:var(--p)}
-.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:1000px;margin:-36px auto 50px;padding:0 22px}
-.feat div{background:#fff;border:1px solid var(--b);border-radius:20px;padding:22px;box-shadow:0 8px 24px rgba(64,25,109,.08)}
-.feat h3{margin:0 0 6px;color:var(--p)}.feat p{margin:0;color:var(--g);font-size:15px}
-.steps{max-width:700px;margin:0 auto 60px;padding:0 22px}.steps h2{text-align:center;font-weight:900}
-.steps li{margin:10px 0;color:var(--g);font-size:16px}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;max-width:1120px;margin:0 auto;gap:14px}
+.nav .lk{display:flex;gap:26px;font-weight:600;font-size:15px;color:var(--g)}.nav .lk a:hover{color:var(--ink)}
+.nav .bt{display:flex;gap:10px}
+.hero{background:var(--cream);overflow:hidden}
+.hin{max-width:1120px;margin:0 auto;padding:46px 22px 70px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.pillt{display:inline-block;background:#fff;border:1px solid var(--b);border-radius:99px;padding:6px 14px;font-size:13px;font-weight:600;margin-bottom:18px}
+.hero h1{font-size:clamp(34px,6vw,60px);line-height:1.05;letter-spacing:-1.5px;margin:0 0 16px;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--o)}
+.hero p{font-size:18px;color:var(--g);max-width:480px;margin:0 0 26px;line-height:1.55}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}.hero .btn{width:auto;padding:16px 28px}
+.mock{background:#fff;border-radius:24px;padding:22px;box-shadow:0 24px 60px rgba(18,18,44,.14);max-width:380px;margin:0 auto;border:1px solid var(--b)}
+.mock .h{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:16px}.mock .h span{color:var(--o2);font-weight:800}
+.mock .r{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid #f3eee6;font-size:14px}.mock .r i{color:var(--g);font-style:normal}
+.mock .ok{background:#E5F6EF;color:var(--ok);border-radius:12px;text-align:center;padding:12px;font-weight:700;margin-top:12px}
+.strip{max-width:1120px;margin:0 auto;padding:34px 22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px;text-align:center}
+.strip b{font-size:28px;font-family:'Plus Jakarta Sans';display:block}.strip span{color:var(--g);font-size:14px}
+.sec{max-width:1120px;margin:0 auto;padding:50px 22px}.sec h2{font-size:clamp(26px,4vw,38px);letter-spacing:-1px;margin:0 0 8px;text-align:center}
+.sec .sub{text-align:center;color:var(--g);margin:0 auto 34px;max-width:540px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.fc{border:1px solid var(--b);border-radius:20px;padding:24px;transition:.2s}.fc:hover{box-shadow:0 14px 34px rgba(18,18,44,.08);transform:translateY(-3px)}
+.fc .ic2{width:46px;height:46px;border-radius:14px;background:var(--l);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:14px}
+.fc h3{margin:0 0 6px;font-size:18px}.fc p{margin:0;color:var(--g);font-size:15px;line-height:1.5}
+.band{background:var(--ink);color:#fff;text-align:center;padding:60px 22px}.band h2{font-size:clamp(26px,4vw,40px);margin:0 0 10px;letter-spacing:-1px}
+.band p{color:#b9b9d0;margin:0 0 24px}.band .btn{width:auto;padding:16px 32px}
+.foot{text-align:center;color:var(--g);font-size:14px;padding:26px}
 /* auth */
-.authwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--l);padding:20px}
-.authbox{background:#fff;border-radius:24px;padding:30px;width:100%;max-width:420px;box-shadow:0 12px 40px rgba(64,25,109,.12)}
-.authbox h2{margin:14px 0 4px;font-size:26px;font-weight:900}.authbox .sub{color:var(--g);margin:0 0 20px}
-.sw{text-align:center;margin-top:16px;color:var(--g);font-size:14.5px}.sw a{color:var(--p);font-weight:800;cursor:pointer}
+.authpg{display:flex;min-height:100vh}
+.art{flex:1;background:var(--ink);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.art:before{content:"";position:absolute;right:-90px;bottom:-90px;width:340px;height:340px;border-radius:50%;background:var(--o);opacity:.9}
+.art:after{content:"";position:absolute;right:120px;bottom:150px;width:120px;height:120px;border-radius:50%;background:rgba(255,155,0,.25)}
+.art h2{font-size:38px;line-height:1.1;letter-spacing:-1px;margin:0 0 12px;position:relative;z-index:1}.art p{color:#b9b9d0;max-width:340px;position:relative;z-index:1}
+.afm{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;background:#fff}
+.authbox{width:100%;max-width:400px}.authbox h2{margin:18px 0 4px;font-size:28px;letter-spacing:-.5px}.authbox .sub{color:var(--g);margin:0 0 22px}
+.sw{text-align:center;margin-top:16px;color:var(--g);font-size:14.5px}.sw a{color:var(--o2);font-weight:700}
 /* dashboard */
-.top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--b);position:sticky;top:0;background:#fff;z-index:5}
-.who{display:flex;gap:10px;align-items:center}.av{width:38px;height:38px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
-.out{background:none;border:0;color:var(--red);font-weight:800;cursor:pointer;font-size:14px}
-.wrap{max-width:760px;margin:0 auto;padding:22px 18px 80px}
-.tabs{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto}
-.tab{padding:10px 18px;border-radius:999px;border:1.5px solid var(--b);background:#fff;font-weight:800;color:var(--g);cursor:pointer;white-space:nowrap}
-.tab.on{background:var(--p);color:#fff;border-color:var(--p)}
-.bal{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border-radius:24px;padding:26px;margin-bottom:16px}
-.bal .l{color:#d9ccf0;font-size:15px}.bal .a{font-size:38px;font-weight:900;letter-spacing:-1px;margin:6px 0}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-.stat{background:var(--l);border-radius:18px;padding:16px}.stat .l{color:var(--g);font-size:13.5px}.stat .v{font-size:22px;font-weight:900;color:var(--p)}
-.card{border:1px solid var(--b);border-radius:20px;padding:20px;margin-bottom:16px}
-.card h3{margin:0 0 10px;font-size:18px}.card p{color:var(--g);font-size:14.5px;margin:0 0 12px}
-.tx{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #f1edf8}.tx:last-child{border:0}
-.ic{width:40px;height:40px;border-radius:50%;background:var(--l);color:var(--p);display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
-.tx .i{flex:1;min-width:0}.tx .t{font-weight:800;font-size:14.5px}.tx .s{font-size:12.5px;color:var(--g);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tx .r{text-align:right}.tx .am{font-weight:900;color:var(--ok)}
-.pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px}
-.pending{background:#fff3e0;color:var(--or)}.success{background:#e3f5ee;color:var(--ok)}.expired{background:#fde8e8;color:var(--red)}
-.empty{text-align:center;color:var(--g);padding:30px 0}
-code,.mono{background:var(--l);border-radius:10px;padding:10px 12px;display:block;word-break:break-all;font-size:13px;color:var(--p);font-family:ui-monospace,monospace;margin-bottom:10px}
+.app{display:flex;min-height:100vh;background:var(--bg)}
+.side{width:244px;background:#fff;border-right:1px solid var(--b);padding:22px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;flex-shrink:0}
+.side nav{margin-top:28px;flex:1}
+.tab{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;font-weight:600;font-size:15px;color:var(--g);margin-bottom:4px}
+.tab em{font-style:normal;font-size:18px}.tab:hover{background:var(--bg)}.tab.on{background:var(--l);color:var(--ink)}
+.me{display:flex;gap:10px;align-items:center;border-top:1px solid var(--b);padding-top:16px;font-size:14px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--o);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
+.main{flex:1;min-width:0}
+.tb{display:flex;align-items:center;gap:12px;padding:16px 28px;background:#fff;border-bottom:1px solid var(--b);position:sticky;top:0;z-index:5}
+.tb h1{font-size:20px;margin:0;flex:1}.live{font-size:12px;font-weight:700;color:var(--ok);background:#E5F6EF;padding:5px 11px;border-radius:99px}
+.out{background:none;border:1.5px solid var(--b);color:var(--ink);font-weight:600;cursor:pointer;font-size:13.5px;padding:8px 14px;border-radius:10px}
+.wrap{max-width:900px;padding:26px 28px 100px}
+.hi{font-size:24px;font-weight:800;margin:0 0 4px;font-family:'Plus Jakarta Sans'}.hs{color:var(--g);margin:0 0 20px;font-size:14.5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--b);border-radius:18px;padding:18px}.stat .l{color:var(--g);font-size:13px;font-weight:500}.stat .v{font-size:21px;font-weight:800;margin-top:6px;font-family:'Plus Jakarta Sans'}
+.stat.dk{background:var(--ink);color:#fff;border:0;position:relative;overflow:hidden}.stat.dk .l{color:#b9b9d0}.stat.dk .v{color:var(--o)}
+.card{background:#fff;border:1px solid var(--b);border-radius:20px;padding:22px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:17px}.card p{color:var(--g);font-size:14.5px;margin:0 0 12px;line-height:1.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.acts{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:8px}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.bar{width:100%;max-width:38px;background:var(--o);border-radius:8px 8px 4px 4px;min-height:4px;opacity:.9}.bc span{font-size:11.5px;color:var(--g)}
+.tx{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #f3eee6}.tx:last-child{border:0}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--l);color:var(--o2);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.tx .i{flex:1;min-width:0}.tx .t{font-weight:600;font-size:14.5px}.tx .s{font-size:12.5px;color:var(--g);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .r{text-align:right}.tx .am{font-weight:700;color:var(--ok)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px}
+.pending{background:#FFF1DB;color:var(--or)}.success,.paid{background:#E5F6EF;color:var(--ok)}.expired,.rejected{background:#FDE8E8;color:var(--red)}
+.empty{text-align:center;color:var(--g);padding:30px 0;font-size:14.5px}
+code{background:var(--bg);border:1px solid var(--b);border-radius:10px;padding:11px 13px;display:block;word-break:break-all;font-size:13px;font-family:ui-monospace,monospace;margin-bottom:10px;cursor:pointer}code:hover{background:var(--l)}
+.info{background:var(--cream);border:1px solid #f6e3bd;border-radius:12px;padding:12px 14px;font-size:13.5px;color:#7a5200;margin-bottom:14px}
+.bnav{display:none}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;font-weight:600;font-size:14px;transition:.3s;z-index:50}
+#toast.on{transform:translateX(-50%) translateY(0)}
 /* pay */
-.payshell{min-height:100vh;background:var(--l);display:flex;align-items:flex-start;justify-content:center;padding:20px}
-.paybox{background:#fff;border-radius:24px;width:100%;max-width:440px;overflow:hidden;box-shadow:0 12px 40px rgba(64,25,109,.12)}
-.ban{background:var(--p);color:#fff;text-align:center;padding:13px;font-weight:800;font-size:14.5px}
-.pb{padding:24px}.sum{display:flex;justify-content:space-between;align-items:center;background:var(--l);border-radius:16px;padding:14px 16px;margin-bottom:18px}
-.sum .v{font-size:22px;font-weight:900;color:var(--p);text-align:right}.sum .lb{font-size:12px;color:var(--g);text-align:right}
-.row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #f1edf8;gap:10px}
-.row .k{font-size:13px;color:var(--g)}.row .v{font-weight:800;font-size:17px}
-.cp{background:var(--l);color:var(--p);border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer;margin-left:8px}
+.payshell{min-height:100vh;background:var(--cream);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px}
+.paybox{background:#fff;border-radius:24px;width:100%;max-width:440px;overflow:hidden;box-shadow:0 20px 50px rgba(18,18,44,.12);border:1px solid var(--b)}
+.ban{background:var(--ink);color:var(--o);text-align:center;padding:14px;font-weight:700;font-size:14px}
+.pb{padding:24px}.sum{display:flex;justify-content:space-between;align-items:center;background:var(--cream);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.sum .v{font-size:22px;font-weight:800;text-align:right}.sum .lb{font-size:12px;color:var(--g);text-align:right}
+.row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #f3eee6;gap:10px}
+.row .k{font-size:13px;color:var(--g)}.row .v{font-weight:700;font-size:17px}
+.cp{background:var(--l);color:var(--ink);border:0;border-radius:8px;padding:7px 13px;font-weight:700;cursor:pointer;margin-left:8px;font-size:13px}
 .note{font-size:13px;color:var(--g);margin:14px 0}
-.spin{width:44px;height:44px;border:4px solid var(--l);border-top-color:var(--p);border-radius:50%;animation:s 1s linear infinite;margin:30px auto}
+.spin{width:44px;height:44px;border:4px solid var(--l);border-top-color:var(--o);border-radius:50%;animation:s 1s linear infinite;margin:30px auto}
 @keyframes s{to{transform:rotate(360deg)}}
 .big{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;font-size:32px;display:flex;align-items:center;justify-content:center;margin:20px auto}
 .ctr{text-align:center}
-.bal{position:relative;overflow:hidden}
-.bal:before{content:"";position:absolute;right:-50px;top:-50px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.08)}
-.bal:after{content:"";position:absolute;right:30px;bottom:-70px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.06)}
-.hi{font-size:22px;font-weight:900;margin:0 0 4px}.hs{color:var(--g);margin:0 0 18px;font-size:14.5px}
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 16px}
-.act{background:#fff;border:1px solid var(--b);border-radius:18px;padding:14px 6px;text-align:center;font-weight:800;font-size:13px;color:var(--p);cursor:pointer}
-.act span{display:block;font-size:22px;margin-bottom:4px}.act:hover{background:var(--l)}
-.stats{grid-template-columns:repeat(3,1fr)}.stat .v{font-size:18px}
-.card{box-shadow:0 4px 18px rgba(64,25,109,.05)}
-code{cursor:pointer}code:hover{background:var(--b)}
-.info{background:#fff8e6;border-radius:12px;padding:12px 14px;font-size:13.5px;color:#7a5200;margin-bottom:14px}
-.paid{background:#e3f5ee;color:var(--ok)}.rejected{background:#fde8e8;color:var(--red)}
-#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(90px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;font-weight:700;font-size:14px;transition:.3s;z-index:50}
-#toast.on{transform:translateX(-50%) translateY(0)}
+@media(max-width:860px){
+  .hin{grid-template-columns:1fr;padding-top:30px}.nav .lk{display:none}
+  .art{display:none}
+  .side{display:none}.tb{padding:14px 16px}.wrap{padding:18px 16px 110px}
+  .stats{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}
+  .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--b);z-index:20;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+  .bnav .tab{flex:1;flex-direction:column;gap:2px;font-size:11px;padding:8px 2px;margin:0;text-align:center}
+}
 </style>
 </head>
 <body>
 
 <!-- HOME -->
 <div class="view" id="v-home">
-  <div class="hnav"><div class="nav"><div class="logo">Re<b>lay</b></div><button class="btn auto" onclick="go('auth')">Log in</button></div></div>
-  <div class="hero" style="padding-top:40px">
-    <h1>Accept bank transfers on your website.</h1>
-    <p>Plug Relay into any site. Customers pay by transfer, we confirm it automatically and notify your site instantly.</p>
-    <button class="btn" onclick="go('auth','up')">Get started</button>
-  </div>
-  <div class="feat">
-    <div><h3>Instant confirmation</h3><p>Deposits are matched automatically from your bank alert.</p></div>
-    <div><h3>Signed webhooks</h3><p>Your site gets a secure success message for every payment.</p></div>
-    <div><h3>Simple dashboard</h3><p>Track balance, transactions and your API keys in one place.</p></div>
-  </div>
-  <div class="steps"><h2>How it works</h2><ol>
-    <li>Create an account and set your webhook URL.</li>
-    <li>Send customers to your Relay pay link.</li>
-    <li>They transfer the exact amount shown.</li>
-    <li>Relay confirms it and calls your webhook.</li></ol></div>
+  <div class="nav"><div class="logo">Relay<i>.</i></div>
+    <div class="lk"><a href="#features">Products</a><a href="#how">How it works</a><a href="#dev">Developers</a></div>
+    <div class="bt"><button class="btn ghost auto sm" onclick="go('auth')">Sign in</button><button class="btn auto sm" onclick="go('auth','up')">Get started</button></div></div>
+  <div class="hero"><div class="hin">
+    <div><span class="pillt">⚡ Bank transfer payments, confirmed automatically</span>
+      <h1>Accept <em>payments</em> on your website in minutes.</h1>
+      <p>Relay gives your business a simple way to receive bank transfers. We confirm every deposit and notify your site instantly.</p>
+      <div class="cta"><button class="btn" onclick="go('auth','up')">Create free account</button><button class="btn ghost" onclick="go('auth')">Sign in</button></div></div>
+    <div class="mock"><div class="h"><b>Pay Acme Store</b><span>₦25,000.37</span></div>
+      <div class="r"><i>Account number</i><b>0123456789</b></div><div class="r"><i>Bank</i><b>Your bank</b></div><div class="r"><i>Expires in</i><b>14:52</b></div>
+      <div class="ok">✓ Payment confirmed</div></div>
+  </div></div>
+  <div class="strip"><div><b>Instant</b><span>Automatic confirmation</span></div><div><b>Secure</b><span>Signed webhooks</span></div><div><b>Simple</b><span>One pay link to start</span></div><div><b>24/7</b><span>Always available</span></div></div>
+  <div class="sec" id="features"><h2>Everything you need to get paid</h2><p class="sub">A complete toolkit for businesses that collect money online.</p>
+    <div class="grid">
+      <div class="fc"><div class="ic2">🏦</div><h3>Bank transfers</h3><p>Customers pay a unique amount by transfer. We match it to the order automatically.</p></div>
+      <div class="fc"><div class="ic2">🔗</div><h3>Payment links</h3><p>Create shareable pay links with the amount, reference and return page you choose.</p></div>
+      <div class="fc"><div class="ic2">🔔</div><h3>Webhooks</h3><p>Your website is notified the moment a payment succeeds, signed with your secret.</p></div>
+      <div class="fc"><div class="ic2">💸</div><h3>Payouts</h3><p>Request withdrawals to your bank account straight from your dashboard.</p></div>
+      <div class="fc"><div class="ic2">📊</div><h3>Live dashboard</h3><p>Track balance, volume and every transaction with simple charts.</p></div>
+      <div class="fc"><div class="ic2">🔑</div><h3>Developer keys</h3><p>Get your API keys the moment you sign up and integrate in minutes.</p></div>
+    </div></div>
+  <div class="sec" id="how" style="background:var(--cream);max-width:none"><div style="max-width:1120px;margin:0 auto"><h2>How it works</h2><p class="sub">From sign up to your first payment in four steps.</p>
+    <div class="grid"><div class="fc" style="background:#fff"><div class="ic2">1</div><h3>Create an account</h3><p>Sign up and get your keys instantly.</p></div>
+    <div class="fc" style="background:#fff"><div class="ic2">2</div><h3>Share a pay link</h3><p>Send customers to your Relay link.</p></div>
+    <div class="fc" style="background:#fff"><div class="ic2">3</div><h3>Customer transfers</h3><p>They send the exact amount shown.</p></div>
+    <div class="fc" style="background:#fff"><div class="ic2">4</div><h3>You’re notified</h3><p>We confirm it and call your webhook.</p></div></div></div></div>
+  <div class="band" id="dev"><h2>Ready to start collecting?</h2><p>Create your Relay account and get your pay link in under a minute.</p><button class="btn" onclick="go('auth','up')">Get started</button></div>
+  <div class="foot">© Relay. All rights reserved.</div>
 </div>
 
 <!-- AUTH -->
 <div class="view" id="v-auth">
-  <div class="authwrap"><div class="authbox">
-    <div class="logo">Re<b>lay</b></div>
-    <h2 id="aTitle">Welcome back</h2><p class="sub" id="aSub">Log in to your dashboard</p>
-    <div id="nameWrap" style="display:none"><label>Business name</label><input id="aName" placeholder="Your business name"></div>
-    <label>Email</label><input id="aEmail" type="email" placeholder="you@example.com">
-    <label>Password</label><input id="aPass" type="password" placeholder="At least 6 characters">
-    <div class="err" id="aErr"></div>
-    <button class="btn" id="aBtn">Log in</button>
-    <div class="sw" id="aSw"></div>
-    <div class="sw"><a onclick="go('home')">← Back home</a></div>
-  </div></div>
+  <div class="authpg">
+    <div class="art"><div class="logo" style="position:relative;z-index:1">Relay<i>.</i></div><div><h2>Payments made simple for your business.</h2><p>Accept bank transfers, track every deposit and get paid out fast.</p></div><div></div></div>
+    <div class="afm"><div class="authbox">
+      <div class="logo">Relay<i>.</i></div>
+      <h2 id="aTitle">Welcome back</h2><p class="sub" id="aSub">Log in to your dashboard</p>
+      <div id="nameWrap" style="display:none"><label>Business name</label><input id="aName" placeholder="Your business name"></div>
+      <label>Email</label><input id="aEmail" type="email" placeholder="you@example.com">
+      <label>Password</label><input id="aPass" type="password" placeholder="At least 6 characters">
+      <div class="err" id="aErr"></div>
+      <button class="btn" id="aBtn">Log in</button>
+      <div class="sw" id="aSw"></div>
+      <div class="sw"><a onclick="go('home')" style="color:var(--g)">← Back home</a></div>
+    </div></div>
+  </div>
 </div>
 
 <!-- DASHBOARD -->
-<div class="view" id="v-dash">
-  <div class="top"><div class="who"><div class="av" id="dAv">--</div><div><div style="font-weight:800" id="dName"></div></div></div><button class="out" id="outBtn">Sign out</button></div>
-  <div class="wrap">
-    <div class="tabs"><div class="tab on" data-t="ov">🏠 Overview</div><div class="tab" data-t="tx">📄 Transactions</div><div class="tab" data-t="wd">💸 Withdraw</div><div class="tab" data-t="dev">🔑 Developers</div></div>
+<div class="view" id="v-dash"><div class="app">
+  <aside class="side"><div class="logo">Relay<i>.</i></div>
+    <nav>
+      <a class="tab on" data-t="ov"><em>🏠</em>Home</a><a class="tab" data-t="tx"><em>📄</em>Transactions</a>
+      <a class="tab" data-t="pl"><em>🔗</em>Payment links</a><a class="tab" data-t="wd"><em>💸</em>Payouts</a><a class="tab" data-t="dev"><em>🔑</em>Developers</a>
+    </nav>
+    <div class="me"><div class="av" id="dAv">--</div><b id="dName" style="word-break:break-word"></b></div>
+  </aside>
+  <main class="main">
+    <header class="tb"><h1 id="pgTitle">Home</h1><span class="live">● Live</span><button class="out" id="outBtn">Sign out</button></header>
+    <div class="wrap">
 
-    <div id="t-ov">
-      <p class="hi" id="hi">Hello 👋</p><p class="hs">Here’s how your payments are doing.</p>
-      <div class="bal"><div class="l">Available balance</div><div class="a" id="dBal">₦0.00</div><div class="l">Updated automatically when payments are confirmed</div></div>
-      <div class="acts"><div class="act" onclick="tab('wd')"><span>💸</span>Withdraw</div><div class="act" onclick="tab('dev')"><span>🔗</span>Pay link</div><div class="act" onclick="tab('tx')"><span>📄</span>History</div></div>
-      <div class="stats"><div class="stat"><div class="l">Successful</div><div class="v" id="sOk">0</div></div><div class="stat"><div class="l">Pending</div><div class="v" id="sPe">0</div></div><div class="stat"><div class="l">Received</div><div class="v" id="sTot">₦0</div></div></div>
-      <div class="card"><h3>Recent transactions</h3><div id="txRecent"></div></div>
+      <div id="t-ov">
+        <p class="hi" id="hi">Hello 👋</p><p class="hs">Here’s how your payments are doing.</p>
+        <div class="stats">
+          <div class="stat dk"><div class="l">Available balance</div><div class="v" id="dBal">₦0.00</div></div>
+          <div class="stat"><div class="l">Total received</div><div class="v" id="sTot">₦0</div></div>
+          <div class="stat"><div class="l">Successful</div><div class="v" id="sOk">0</div></div>
+          <div class="stat"><div class="l">Pending</div><div class="v" id="sPe">0</div></div>
+        </div>
+        <div class="acts"><button class="btn auto sm" onclick="tab('pl')">🔗 Create pay link</button><button class="btn ghost auto sm" onclick="tab('wd')">💸 Withdraw</button></div>
+        <div class="card"><h3>Last 7 days</h3><div class="chart" id="chart"></div></div>
+        <div class="card"><h3>Recent transactions</h3><div id="txRecent"></div></div>
+      </div>
+
+      <div id="t-tx" style="display:none"><div class="card"><h3>All transactions</h3><div id="txAll"></div></div></div>
+
+      <div id="t-pl" style="display:none">
+        <div class="card"><h3>Create a payment link</h3><p>Fill in what you want. Your customer opens the link and pays by bank transfer.</p>
+          <div class="two"><div><label>Amount (₦) <span style="color:var(--g);font-weight:400">optional</span></label><input id="plAmt" type="number" placeholder="e.g. 5000"></div>
+          <div><label>Reference</label><input id="plRef" placeholder="ORDER123"></div></div>
+          <div class="two"><div><label>Customer email <span style="color:var(--g);font-weight:400">optional</span></label><input id="plEmail" type="email" placeholder="customer@mail.com"></div>
+          <div><label>Return URL <span style="color:var(--g);font-weight:400">optional</span></label><input id="plRet" placeholder="https://yoursite.com/thanks"></div></div>
+          <label>Your link</label><code id="payLink"></code>
+          <div class="acts" style="margin:0"><button class="btn auto sm" id="cpLink">Copy link</button><button class="btn ghost auto sm" id="opLink">Preview</button></div></div>
+      </div>
+
+      <div id="t-wd" style="display:none">
+        <div class="stats" style="grid-template-columns:1fr"><div class="stat dk"><div class="l">Available to withdraw</div><div class="v" id="wAvail">₦0.00</div></div></div>
+        <div class="card"><h3>Request a payout</h3>
+          <div class="info">Payouts are reviewed and paid to your bank account. Minimum ₦500.</div>
+          <div class="two"><div><label>Bank name</label><input id="wBank" placeholder="e.g. GTBank, Kuda, Opay"></div>
+          <div><label>Account number</label><input id="wAcc" type="tel" maxlength="10" placeholder="10 digits"></div></div>
+          <div class="two"><div><label>Account name</label><input id="wName" placeholder="Name on the account"></div>
+          <div><label>Amount (₦)</label><input id="wAmt" type="number" min="500" placeholder="0.00"></div></div>
+          <div class="err" id="wErr"></div><button class="btn" id="wBtn">Request payout</button></div>
+        <div class="card"><h3>Payout history</h3><div id="wList"></div></div>
+      </div>
+
+      <div id="t-dev" style="display:none">
+        <div class="card"><h3>Webhook URL</h3><p>We send a POST request here every time a payment succeeds.</p>
+          <input id="wh" placeholder="https://yoursite.com/webhook"><button class="btn" id="saveWh">Save webhook</button><div class="err" id="whMsg" style="margin:8px 0 0"></div></div>
+        <div class="card"><h3>API credentials</h3><p>Your public key identifies you. The signing secret verifies webhooks, so never put it in front-end code. Tap a key to copy it.</p>
+          <label>Public key</label><code id="pk"></code><label>Signing secret</label><code id="sk"></code></div>
+      </div>
     </div>
-
-    <div id="t-tx" style="display:none"><div class="card"><h3>All transactions</h3><div id="txAll"></div></div></div>
-
-    <div id="t-wd" style="display:none">
-      <div class="bal" style="padding:20px"><div class="l">Available to withdraw</div><div class="a" id="wAvail">₦0.00</div></div>
-      <div class="card"><h3>Request withdrawal</h3>
-        <div class="info">Withdrawals are reviewed and paid to your bank account. Minimum ₦500.</div>
-        <label>Bank name</label><input id="wBank" placeholder="e.g. GTBank, Kuda, Opay">
-        <label>Account number</label><input id="wAcc" type="tel" maxlength="10" placeholder="10-digit account number">
-        <label>Account name</label><input id="wName" placeholder="Name on the account">
-        <label>Amount (₦)</label><input id="wAmt" type="number" min="500" placeholder="0.00">
-        <div class="err" id="wErr"></div><button class="btn" id="wBtn">Request withdrawal</button></div>
-      <div class="card"><h3>Withdrawal history</h3><div id="wList"></div></div>
-    </div>
-
-    <div id="t-dev" style="display:none">
-      <div class="card"><h3>Your pay link</h3><p>Send customers here. Change <b>amount</b>, <b>ref</b> and <b>email</b> per order. Add <b>return</b> to send them back after payment.</p>
-        <code id="payLink"></code><button class="btn ghost" id="cpLink">Copy link</button></div>
-      <div class="card"><h3>Webhook URL</h3><p>We POST here when a payment succeeds.</p>
-        <input id="wh" placeholder="https://yoursite.com/webhook"><button class="btn" id="saveWh">Save webhook</button><div class="err" id="whMsg" style="margin:8px 0 0"></div></div>
-      <div class="card"><h3>API credentials</h3><p>Public key identifies you. The signing secret verifies webhooks, so never put it in front-end code.</p>
-        <label>Public key</label><code id="pk"></code><label>Signing secret</label><code id="sk"></code></div>
-    </div>
-  </div>
-</div>
+  </main>
+  <nav class="bnav"><a class="tab on" data-t="ov"><em>🏠</em>Home</a><a class="tab" data-t="tx"><em>📄</em>History</a><a class="tab" data-t="pl"><em>🔗</em>Links</a><a class="tab" data-t="wd"><em>💸</em>Payouts</a><a class="tab" data-t="dev"><em>🔑</em>API</a></nav>
+</div></div>
 
 <!-- PAY -->
 <div class="view" id="v-pay">
   <div class="payshell"><div class="paybox">
     <div class="ban" id="pBan">Secure bank transfer</div>
     <div class="pb">
-      <div class="sum"><div style="font-weight:800" id="pMer">Merchant</div><div><div class="v" id="pAmt">₦0</div><div class="lb">Amount</div></div></div>
-      <!-- step 1 -->
+      <div class="sum"><div style="font-weight:700" id="pMer">Merchant</div><div><div class="v" id="pAmt">₦0</div><div class="lb">Amount</div></div></div>
       <div id="p1">
         <label>Amount (₦)</label><input id="pAmtIn" type="number" min="100" placeholder="Min ₦100">
         <label>Your email</label><input id="pEmail" type="email" placeholder="you@example.com">
         <div class="err" id="pErr"></div>
         <button class="btn" id="pGo">Continue</button>
       </div>
-      <!-- loading -->
       <div id="p2" style="display:none"><div class="spin"></div><p class="ctr note">Generating payment details…</p></div>
-      <!-- details -->
       <div id="p3" style="display:none">
         <p class="note" style="margin-top:0">Open your bank app and transfer this exact amount:</p>
         <div class="row"><div><div class="k">Amount</div><div class="v" id="dAmt"></div></div><button class="cp" data-c="dAmt">Copy</button></div>
@@ -205,11 +268,8 @@ code{cursor:pointer}code:hover{background:var(--b)}
         <p class="note">Transfer the exact amount, including the kobo. It is how we identify your payment.</p>
         <button class="btn" id="paidBtn">I have made this transfer</button>
       </div>
-      <!-- waiting -->
-      <div id="p4" style="display:none" class="ctr"><div class="spin"></div><p style="font-weight:800">Confirming your transfer…</p><p class="note">This can take a minute. Please don’t close this page.</p></div>
-      <!-- done -->
+      <div id="p4" style="display:none" class="ctr"><div class="spin"></div><p style="font-weight:700">Confirming your transfer…</p><p class="note">This can take a minute. Please don’t close this page.</p></div>
       <div id="p5" style="display:none" class="ctr"><div class="big">✓</div><h2 style="margin:0">Payment successful</h2><p class="note" id="p5n">Your deposit has been confirmed.</p><button class="btn" id="retBtn" style="display:none">Return to merchant</button></div>
-      <!-- expired -->
       <div id="p6" style="display:none" class="ctr"><h2>Payment expired</h2><p class="note">This payment window has closed. If you already paid, it will still be credited once we detect it.</p><button class="btn" onclick="location.reload()">Start again</button></div>
     </div>
   </div></div>
@@ -266,16 +326,27 @@ $('aBtn').onclick=async()=>{
 $('outBtn').onclick=()=>signOut(auth);
 
 // ---- DASHBOARD ----
+const TT={ov:'Home',tx:'Transactions',pl:'Payment links',wd:'Payouts',dev:'Developers'};
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
-  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
-  ['ov','tx','wd','dev'].forEach(k=>$('t-'+k).style.display=k===t.dataset.t?'block':'none');
+  const k=t.dataset.t;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===k));
+  ['ov','tx','pl','wd','dev'].forEach(j=>$('t-'+j).style.display=j===k?'block':'none');
+  $('pgTitle').textContent=TT[k];scrollTo(0,0);
 });
 window.tab=k=>document.querySelector(`.tab[data-t=${k}]`).click();
+let UID='';
+function updLink(){
+  const q=new URLSearchParams({pay:1,m:UID});
+  [['amount','plAmt'],['ref','plRef'],['email','plEmail'],['return','plRet']].forEach(([k,i])=>{const v=$(i).value.trim();if(v)q.set(k,v)});
+  $('payLink').textContent=location.origin+location.pathname+'?'+q;
+}
+['plAmt','plRef','plEmail','plRet'].forEach(i=>$(i).oninput=updLink);
+$('opLink').onclick=()=>window.open($('payLink').textContent,'_blank');
 let bal=0;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2000)}
 document.querySelectorAll('code').forEach(c=>c.onclick=()=>{if(c.textContent.length>3&&!c.textContent.startsWith('Could')){navigator.clipboard?.writeText(c.textContent);toast('Copied')}});
 const txHtml=l=>l.length?l.map(t=>{const s=t.status||'pending';const d=t.createdAt?.toDate?t.createdAt.toDate().toLocaleString('en-GB'):'';
-  return `<div class="tx"><div class="ic">↑</div><div class="i"><div class="t">${esc(t.email||'Customer')}</div><div class="s">${esc(t.ref||t.id)}</div><div class="s">${d}</div></div><div class="r"><div class="am">+${fmt(t.amount)}</div><span class="pill ${esc(s)}">${esc(s)}</span></div></div>`}).join(''):'<div class="empty">No transactions yet</div>';
+  return `<div class="tx"><div class="ic">↗</div><div class="i"><div class="t">${esc(t.email||'Customer')}</div><div class="s">${esc(t.ref||t.id)}</div><div class="s">${d}</div></div><div class="r"><div class="am">+${fmt(t.amount)}</div><span class="pill ${esc(s)}">${esc(s)}</span></div></div>`}).join(''):'<div class="empty">No transactions yet. Share your pay link to get started.</div>';
 
 async function loadDash(u){
   const nm=u.displayName||u.email.split('@')[0];
@@ -290,11 +361,15 @@ async function loadDash(u){
   bal=d.balance||0;$('dBal').textContent=fmt(bal);$('wh').value=d.webhookUrl||'';
   if(d.apiKey){$('pk').textContent=d.apiKey;$('sk').textContent=d.webhookSecret}
   loadWd(u.uid);
-  $('payLink').textContent=`${location.origin}${location.pathname}?pay=1&m=${u.uid}&amount=5000&ref=ORDER123&email=customer@mail.com`;
+  UID=u.uid;updLink();
   try{
     const q=query(collection(db,'transactions'),where('merchantId','==',u.uid));
     const r=(await getDocs(q)).docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).slice(0,50);
     $('sOk').textContent=r.filter(t=>t.status==='success').length;$('sTot').textContent=fmt(r.filter(t=>t.status==='success').reduce((a,t)=>a+Number(t.amount||0),0)).replace('.00','');$('sPe').textContent=r.filter(t=>t.status==='pending').length;
+    const dy=[...Array(7)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-6+i);return d});
+    const vl=dy.map(d=>r.filter(t=>t.status==='success'&&t.createdAt?.toDate&&t.createdAt.toDate()>=d&&t.createdAt.toDate()<new Date(d.getTime()+864e5)).reduce((a,t)=>a+Number(t.amount),0));
+    const mx=Math.max(...vl,1);
+    $('chart').innerHTML=vl.map((v,i)=>`<div class="bc"><div class="bar" title="${fmt(v)}" style="height:${Math.max(3,v/mx*100)}%"></div><span>${dy[i].toLocaleDateString('en-GB',{weekday:'short'})}</span></div>`).join('');
     $('txRecent').innerHTML=txHtml(r.slice(0,5));$('txAll').innerHTML=txHtml(r);
   }catch(e){$('txRecent').innerHTML=$('txAll').innerHTML='<div class="empty">Could not load transactions. Check your Firestore rules are published.</div>';console.error(e)}
 }
@@ -302,7 +377,7 @@ $('saveWh').onclick=async()=>{
   try{await updateDoc(doc(db,'users',auth.currentUser.uid),{webhookUrl:$('wh').value.trim()});$('whMsg').style.color='var(--ok)';$('whMsg').textContent='Saved'}
   catch(e){$('whMsg').style.color='var(--red)';$('whMsg').textContent='Could not save'}
 };
-$('cpLink').onclick=e=>{navigator.clipboard?.writeText($('payLink').textContent);e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy link',1200)};
+$('cpLink').onclick=e=>{navigator.clipboard?.writeText($('payLink').textContent);toast('Link copied')};
 
 // ---- PAY FLOW ----
 const step=n=>[1,2,3,4,5,6].forEach(i=>$('p'+i).style.display=i===n?'block':'none');
@@ -364,7 +439,7 @@ async function loadWd(uid){
   try{
     const r=(await getDocs(query(collection(db,'withdrawals'),where('userId','==',uid)))).docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
     pendWd=r.filter(w=>w.status==='pending').reduce((a,w)=>a+Number(w.amount),0);
-    $('wList').innerHTML=r.length?r.map(w=>`<div class="tx"><div class="ic">↓</div><div class="i"><div class="t">${esc(w.bank)} · ${esc(w.accNo)}</div><div class="s">${esc(w.accName)}</div><div class="s">${w.createdAt?.toDate?w.createdAt.toDate().toLocaleString('en-GB'):''}</div></div><div class="r"><div class="am" style="color:var(--ink)">-${fmt(w.amount)}</div><span class="pill ${esc(w.status)}">${esc(w.status)}</span></div></div>`).join(''):'<div class="empty">No withdrawals yet</div>';
+    $('wList').innerHTML=r.length?r.map(w=>`<div class="tx"><div class="ic">↙</div><div class="i"><div class="t">${esc(w.bank)} · ${esc(w.accNo)}</div><div class="s">${esc(w.accName)}</div><div class="s">${w.createdAt?.toDate?w.createdAt.toDate().toLocaleString('en-GB'):''}</div></div><div class="r"><div class="am" style="color:var(--ink)">-${fmt(w.amount)}</div><span class="pill ${esc(w.status)}">${esc(w.status)}</span></div></div>`).join(''):'<div class="empty">No withdrawals yet</div>';
   }catch(e){console.error(e);$('wList').innerHTML='<div class="empty">Could not load withdrawals.</div>'}
   $('wAvail').textContent=fmt(Math.max(0,bal-pendWd));
 }
@@ -386,6 +461,7 @@ $('wBtn').onclick=async()=>{
 // ---- ROUTING ----
 if(payMode)initPay();
 else onAuthStateChanged(auth,u=>{if(u){show('dash');loadDash(u)}else show('home')});
+
 </script>
 </body>
 </html>
